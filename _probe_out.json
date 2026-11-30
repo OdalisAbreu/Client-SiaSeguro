@@ -46,8 +46,8 @@
  },
  "400_sin": 400,
  "400_con": 400,
- "t_sin": 26.3,
- "t_con": 48.5,
+ "t_sin": 49.3,
+ "t_con": 49.2,
  "total_sin": 232,
  "total_con": 232,
  "len_sin": 232,
@@ -67,5 +67,10 @@
   "offset"
  ],
  "con_analista_no_nulo": 232,
- "filas_identicas": 232
+ "filas_identicas": 232,
+ "t_munoz": 25.6,
+ "total_munoz": 45,
+ "len_munoz": 45,
+ "munoz_todos_coinciden": true,
+ "done": true
 }
