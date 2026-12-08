@@ -57,9 +57,12 @@ def get_db_connection():
         f"DRIVER={{ODBC Driver 18 for SQL Server}};Encrypt=yes;TrustServerCertificate=yes;"
         f"SERVER={TARGET_SERVER};"
         f"DATABASE={TARGET_DATABASE};"
-        f"UID={TARGET_USER};"
-        f"PWD={TARGET_PASSWORD}"
     )
+    if TARGET_USER:
+        connection_string += f"UID={TARGET_USER};PWD={TARGET_PASSWORD}"
+    else:
+        # Sin usuario SQL: autenticación integrada de Windows (útil en local).
+        connection_string += "Trusted_Connection=yes"
     
     try:
         conn = pyodbc.connect(connection_string)
