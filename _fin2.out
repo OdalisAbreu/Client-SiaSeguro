@@ -1,0 +1,4 @@
+﻿mes: total=115 recibos=115 con_facturas=61 facturas=1171 seg=64
+10731 liquidado: facturas=9
+todas_las_lineas: facturas_total=1370 10731=66 seg=98
+paginado: total=115 recibos=3 nos=10730=0,10729=0,10728=0 completo=10730=0,10729=0,10728=0 seg=0

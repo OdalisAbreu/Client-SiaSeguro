@@ -1,0 +1,6 @@
+﻿mes: total=115 recibos=115 con_facturas=61 facturas=1171 seg=63
+10731 liquidado: facturas=9
+todas_las_lineas: facturas_total=1370 10731=66 seg=93
+paginado: total=115 recibos=3 nos=10730=0,10729=0,10728=0 completo=10730=0,10729=0,10728=0 seg=0
+ejemplo recibo={"no_recibo":10732,"aseguradora":"LA COLONIAL","estado":"Registrado"}
+ejemplo factura={"cod_cliente":4,"cliente":"CACERES \u0026 ASOCIADOS, SAS","poliza":"1-2-500-0375711","aseguradora":"LA COLONIAL","ramo":"VEHICULOS","factura":"12624102","recibo_aseguradora":"150107898","origen":"R","fecha":"2026-10-16","moneda":"RD","prima_pagada":"25354.97","prima_neta":"25354.97","porc_comision":"2.50","porc_coaseguro":"100.00","porc_corredor":"0.00","prima_coaseguro":"25354.97","comision":"633.87","recibido":"633.87","estado":"Aceptada","diferencia":"0.00","tipo_ingreso":"SobreComisiÃ³n"}

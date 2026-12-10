@@ -21,6 +21,12 @@ from models.reporte_comisiones_recibo import (
     ReporteComisionesReciboEjecutivoFiltros,
     ReporteComisionesReciboEjecutivoResponse,
 )
+from models.reporte_recibos_comisiones import (
+    FacturaComisionRow,
+    ReciboComisionRow,
+    ReporteRecibosComisionesFiltros,
+    ReporteRecibosComisionesResponse,
+)
 from models.reporte_recibos_aseguradora import (
     ReporteRecibosAseguradoraRow,
     ReporteRecibosAseguradoraFiltros,
@@ -56,6 +62,10 @@ __all__ = [
     "ReporteComisionesReciboEjecutivoRow",
     "ReporteComisionesReciboEjecutivoFiltros",
     "ReporteComisionesReciboEjecutivoResponse",
+    "FacturaComisionRow",
+    "ReciboComisionRow",
+    "ReporteRecibosComisionesFiltros",
+    "ReporteRecibosComisionesResponse",
     "ReporteRecibosAseguradoraRow",
     "ReporteRecibosAseguradoraFiltros",
     "ReporteRecibosAseguradoraResponse",

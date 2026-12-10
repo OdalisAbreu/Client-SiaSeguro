@@ -7,6 +7,7 @@ from datetime import datetime
 from controllers import imclient_controller, impoliza_controller, client_controller, kyc_controller, logs_controller, reporte_produccion_controller, reporte_comisiones_recibo_controller, ejecutivo_controller
 from controllers import aseguradora_controller
 from controllers import reporte_recibos_aseguradora_controller
+from controllers import reporte_recibos_comisiones_controller
 
 # Configurar logging
 logging.basicConfig(
@@ -44,6 +45,8 @@ tags_metadata = [
                        "y Comisiones y el filtro analista); "
                        "Reporte de Recibos por Aseguradora: una fila por recibo (imrecibo) de tipo "
                        "Recibo Cliente o Recibo Aseguradora en un rango de fechas, opcionalmente de una aseguradora; "
+                       "Reporte de Recibos de Comisiones: una fila por recibo de ingreso (imrecing) en un rango de "
+                       "fechas, con filtros por aseguradora y estado (Nulo, Procesado, Contabilizado, Registrado); "
                        "agente_poliza y porcentaje_incentivo_agente no están validados.",
     },
     {
@@ -73,6 +76,7 @@ app.include_router(reporte_comisiones_recibo_controller.router)
 app.include_router(ejecutivo_controller.router)
 app.include_router(aseguradora_controller.router)
 app.include_router(reporte_recibos_aseguradora_controller.router)
+app.include_router(reporte_recibos_comisiones_controller.router)
 
 # Exception handlers
 @app.exception_handler(StarletteHTTPException)
