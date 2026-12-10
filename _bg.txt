@@ -1,5 +1,0 @@
-﻿hora=09:59:33
-5051=0
-11180 python.exe inicio=09:51:44 "C:\laragon\bin\python\python-3.13\python.exe" .\main.py
-20648 SQLCMD.EXE inicio=09:59:30 "C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\180\Tools\Binn\SQLCMD.EXE" -S localhost -d SIAsegCaceres -E -C -h -1 -W -i _perf.sql -o _perf.out
-cf2=True

@@ -23,6 +23,7 @@ from models.reporte_comisiones_recibo import (
 )
 from models.reporte_recibos_comisiones import (
     FacturaComisionRow,
+    MontoNoAsociadoRow,
     ReciboComisionRow,
     ReporteRecibosComisionesFiltros,
     ReporteRecibosComisionesResponse,
@@ -63,6 +64,7 @@ __all__ = [
     "ReporteComisionesReciboEjecutivoFiltros",
     "ReporteComisionesReciboEjecutivoResponse",
     "FacturaComisionRow",
+    "MontoNoAsociadoRow",
     "ReciboComisionRow",
     "ReporteRecibosComisionesFiltros",
     "ReporteRecibosComisionesResponse",

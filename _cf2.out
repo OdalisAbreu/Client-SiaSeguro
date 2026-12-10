@@ -1,8 +1,0 @@
-﻿mes completo: total=115 recibos=115 con_facturas=61 sin_facturas=54 facturas_total=1171 seg=78
-10731 liquidado: facturas=9
-10731 todas: facturas=66 suma_recibido=1183.52 monto_recibo=1183.5200
-ejemplo: {"cod_cliente":1562,"cliente":"CONDOMINIO SARASOTA CENTER","poliza":"1-2-205-0112963","aseguradora":"LA COLONIAL","ramo":"TODO RIESGO","factura":"12568759","recibo_aseguradora":"130024658","origen":"R","fecha":"2026-10-19","moneda":"US","prima_pagada":"3837.93","prima_neta":"3837.93","porc_comision":"1.38","porc_coaseguro":"55.00","porc_corredor":"0.00","prima_coaseguro":"2110.86","comision":"29.13","recibido":"31.66","estado":"Aceptada con Diferencia","diferencia":"-2.53","tipo_ingreso":"SobreComisiÃ³n"}
-incluir_rechazadas total_facturas=1198
-paginado total=115 recibos=3 facturas=0,0,0
-sql_10731_liquidado=9
-sql_10731_todas=66

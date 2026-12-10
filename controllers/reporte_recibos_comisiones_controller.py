@@ -15,6 +15,7 @@ import logging
 import traceback
 from models.reporte_recibos_comisiones import (
     FacturaComisionRow,
+    MontoNoAsociadoRow,
     ReciboComisionRow,
     ReporteRecibosComisionesFiltros,
     ReporteRecibosComisionesResponse,
@@ -96,6 +97,24 @@ OUTER APPLY (
 ) rp
 """
 
+# Conceptos manuales (imrecingconc) de varios recibos de comisión a la vez: PDSS, notas de crédito/débito,
+# descuentos, bonos, etc. que no están asociados a una factura. Aseguradora y moneda ya vienen en el recibo.
+MONTOS_SELECT = """
+SELECT
+    ri.ccodrecing                                    AS cod_recing,
+    RTRIM(cc.descripcion)                            AS concepto,
+    RTRIM(CAST(cc.origen AS VARCHAR(10)))            AS origen,           -- + suma / - resta al recibo
+    RTRIM(rc.descripcion)                            AS descripcion,
+    rc.valor                                         AS valor,
+    rc.fecharegistro                                 AS fecha_registro,
+    CASE WHEN rc.fechaanul IS NOT NULL THEN 'Anulado' ELSE '' END AS estado_concepto
+FROM dbo.imrecingconc rc
+JOIN dbo.imrecing ri         ON ri.ccodrecing    = rc.ccodrecing
+LEFT JOIN dbo.imconciconc cc ON cc.imconciconcid = rc.imconciconcid
+"""
+
+MONTOS_ORDER_BY = " ORDER BY ri.ccodrecing, rc.fecharegistro, rc.imrecingconcid"
+
 FACTURAS_ORDER_BY = " ORDER BY ri.ccodrecing, cli.inumclient, pol.cnumpoliza, d.cnumreccia, f.cnumfact, d.ccodfact"
 
 SELECT_COLUMNS = """
@@ -146,7 +165,7 @@ EJEMPLO_RESPUESTA = {
     "filtros": {
         "fecha_desde": "2026-11-01", "fecha_hasta": "2026-11-30", "aseguradora": None,
         "estado": None, "incluir_rechazadas": False, "solo_liquidado_en_periodo": True,
-        "limit": None, "offset": 0,
+        "incluir_montos_anulados": False, "limit": None, "offset": 0,
     },
     "data": [{
         "no_recibo": 10660, "aseguradora": "ASEGURADORA", "fecha_recibo": "2026-11-25",
@@ -162,6 +181,10 @@ EJEMPLO_RESPUESTA = {
             "porc_coaseguro": "100.0", "porc_corredor": "0.0", "prima_coaseguro": "3837.93",
             "comision": "383.79", "recibido": "383.7900", "estado": "Aceptada",
             "diferencia": "0.0000", "tipo_ingreso": "Comisión",
+        }],
+        "montos_no_asociados": [{
+            "concepto": "Nota de Crédito", "origen": "-", "descripcion": "Ajuste del periodo",
+            "valor": "1500.0000", "fecha_registro": "2026-11-20T09:30:00", "estado_concepto": "",
         }],
     }],
 }
@@ -204,6 +227,9 @@ def get_reporte_recibos_comisiones(
                     "aseguradora fechado dentro del rango de la comisión. false = todas las líneas del detalle "
                     "(incluye las arrastradas de periodos anteriores y las de Recibido = 0)"
     ),
+    incluir_montos_anulados: bool = Query(
+        False, description="true = incluir en montos_no_asociados los conceptos anulados. Por defecto se excluyen"
+    ),
     limit: Optional[int] = Query(None, ge=1, description="Máximo de recibos a devolver. Omitido = todos"),
     offset: int = Query(0, ge=0, description="Recibos a saltar (usar junto con limit)"),
     username: str = Depends(verify_credentials),
@@ -219,6 +245,11 @@ def get_reporte_recibos_comisiones(
     salen las líneas liquidadas en el periodo del recibo (`solo_liquidado_en_periodo`)
     y sin las rechazadas (`incluir_rechazadas`). El filtro `aseguradora` aplica al
     recibo, no a las líneas.
+
+    `montos_no_asociados` son los conceptos manuales del recibo (`imrecingconc`):
+    PDSS, notas de crédito o débito, descuentos, bonos, etc., que no están asociados
+    a una factura. `origen` indica si el concepto suma (+) o resta (-) al recibo.
+    Los conceptos anulados se excluyen salvo `incluir_montos_anulados=true`.
 
     `estado` se deriva de las marcas de fecha, con esta prioridad: **Nulo**
     (`fecha_nulo`) > **Contabilizado** (`fecha_contabilizado`) > **Procesado**
@@ -237,7 +268,8 @@ def get_reporte_recibos_comisiones(
     filtros = ReporteRecibosComisionesFiltros(
         fecha_desde=fecha_desde, fecha_hasta=fecha_hasta, aseguradora=aseguradora,
         estado=estado, incluir_rechazadas=incluir_rechazadas,
-        solo_liquidado_en_periodo=solo_liquidado_en_periodo, limit=limit, offset=offset,
+        solo_liquidado_en_periodo=solo_liquidado_en_periodo,
+        incluir_montos_anulados=incluir_montos_anulados, limit=limit, offset=offset,
     )
 
     # dfecha puede traer hora: se compara contra el día siguiente a fecha_hasta (exclusivo)
@@ -288,10 +320,14 @@ def get_reporte_recibos_comisiones(
         facturas_por_recibo = _facturas_de_recibos(
             cursor, [r["_cod_recing"] for r in recibos], incluir_rechazadas, solo_liquidado_en_periodo
         )
+        montos_por_recibo = _montos_no_asociados_de_recibos(
+            cursor, [r["_cod_recing"] for r in recibos], incluir_montos_anulados
+        )
         data = [
             ReciboComisionRow(
                 **{k: v for k, v in fila.items() if not k.startswith("_")},
                 facturas=facturas_por_recibo.get(fila["_cod_recing"], []),
+                montos_no_asociados=montos_por_recibo.get(fila["_cod_recing"], []),
             )
             for fila in recibos
         ]
@@ -317,6 +353,31 @@ def get_reporte_recibos_comisiones(
     finally:
         if conn:
             conn.close()
+
+
+def _montos_no_asociados_de_recibos(cursor, codigos_recing, incluir_anulados):
+    """
+    Conceptos manuales (imrecingconc) de los recibos de comisión dados (por imrecing.ccodrecing),
+    en una query por cada IN_CHUNK_SIZE recibos. Devuelve {ccodrecing: [MontoNoAsociadoRow, ...]}.
+    """
+    # incluir_anulados es un booleano de Python: solo elige un fragmento fijo de SQL.
+    extra = "" if incluir_anulados else " AND rc.fechaanul IS NULL"
+    resultado = {}
+    for inicio in range(0, len(codigos_recing), IN_CHUNK_SIZE):
+        trozo = codigos_recing[inicio:inicio + IN_CHUNK_SIZE]
+        marcadores = ", ".join(["?"] * len(trozo))
+        query = f"{MONTOS_SELECT} WHERE ri.ccodrecing IN ({marcadores}){extra}{MONTOS_ORDER_BY}"
+        cursor.execute(query, trozo)
+        columns = [c[0] for c in cursor.description]
+        for row in cursor.fetchall():
+            fila = {}
+            for col, value in zip(columns, row):
+                if isinstance(value, str):
+                    value = value.strip()
+                fila[col] = value
+            cod_recing = fila.pop("cod_recing")
+            resultado.setdefault(cod_recing, []).append(MontoNoAsociadoRow(**fila))
+    return resultado
 
 
 def _facturas_de_recibos(cursor, codigos_recing, incluir_rechazadas, solo_liquidado_en_periodo):

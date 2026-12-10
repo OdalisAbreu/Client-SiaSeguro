@@ -33,10 +33,24 @@ class FacturaComisionRow(BaseModel):
     tipo_ingreso: Optional[str] = None              # 'Comisión' o 'SobreComisión'
 
 
+class MontoNoAsociadoRow(BaseModel):
+    """
+    Un concepto manual de un recibo de comisión (imrecingconc): PDSS, notas de
+    crédito o débito, descuentos, bonos, etc., que no está asociado a una factura.
+    Todos los campos son opcionales para que la serialización nunca falle por NULLs.
+    """
+    concepto: Optional[str] = None                  # imconciconc.descripcion
+    origen: Optional[str] = None                    # imconciconc.origen: + suma / - resta al recibo
+    descripcion: Optional[str] = None               # imrecingconc.descripcion
+    valor: Optional[Decimal] = None                 # imrecingconc.valor
+    fecha_registro: Optional[datetime] = None       # imrecingconc.fecharegistro
+    estado_concepto: Optional[str] = None           # 'Anulado' si imrecingconc.fechaanul no es nulo; si no, vacío
+
+
 class ReciboComisionRow(BaseModel):
     """
     Una fila del reporte "Recibos de Comisiones" = un recibo de ingreso (imrecing),
-    con sus facturas en la lista facturas.
+    con sus facturas en la lista facturas y sus conceptos manuales en montos_no_asociados.
     Todos los campos son opcionales para que la serialización nunca falle por NULLs.
     """
     no_recibo: Optional[int] = None                 # imrecing.inumrecing
@@ -55,6 +69,7 @@ class ReciboComisionRow(BaseModel):
     fecha_procesado: Optional[datetime] = None      # imrecing.tfechprocesado
     fecha_contabilizado: Optional[datetime] = None  # imrecing.tfech_integcontab
     facturas: list[FacturaComisionRow] = []
+    montos_no_asociados: list[MontoNoAsociadoRow] = []
 
 
 class ReporteRecibosComisionesFiltros(BaseModel):
@@ -64,6 +79,7 @@ class ReporteRecibosComisionesFiltros(BaseModel):
     estado: Optional[str] = None
     incluir_rechazadas: bool = False
     solo_liquidado_en_periodo: bool = True
+    incluir_montos_anulados: bool = False
     limit: Optional[int] = None
     offset: int = 0
 
