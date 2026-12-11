@@ -50,7 +50,9 @@ SELECT
          ELSE LTRIM(RTRIM(f.cnumfact)) END           AS factura,
     RTRIM(d.cnumreccia)                              AS recibo_aseguradora,
     RTRIM(d.tipo_orig)                               AS origen,
-    CAST(r.dfechrecibo AS DATE)                      AS fecha,
+    -- Fecha del recibo de la aseguradora (imrecpol.dfechreccia), como el sistema; si no hay, la del recibo.
+    -- CORREGIDO 2026-12-11: antes usaba imrecibo.dfechrecibo (9505: 06/01 vs 12/01 correcto; 10731: 16/10 vs 17/10).
+    CAST(COALESCE(rp.fecha_reccia, r.dfechrecibo) AS DATE)                    AS fecha,
     RTRIM(r.cmoneda)                                 AS moneda,
     -- Prima pagada = prima neta (sin impuesto), aunque imrecpol.yaplicado la traiga con impuesto.
     CAST(rp.prima_pagada / (1 + ISNULL(f.bporcimp, 0) / 100.0) AS DECIMAL(18,2)) AS prima_pagada,
@@ -91,9 +93,14 @@ LEFT JOIN dbo.imrecibo r    ON r.ccodrecibo = d.ccodrecibo
 OUTER APPLY (
     SELECT SUM(p.yaplicado)        AS prima_pagada,
            MAX(p.bporcomis)        AS pct_com,
-           MAX(p.ysobrecomision)   AS pct_sobrecom
+           MAX(p.ysobrecomision)   AS pct_sobrecom,
+           MAX(p.dfechreccia)      AS fecha_reccia
     FROM dbo.imrecpol p
     WHERE p.ccodrecibo = d.ccodrecibo AND p.ccodfact = d.ccodfact
+      -- CORREGIDO 2026-12-11: se excluyen las reclasificaciones de cobros (RECLA). Son líneas negativas que mueven
+      -- el cobro a otro recibo y, sumadas, dejaban la Prima Pagada en 0 (ej. recibo 9505, factura 3539523:
+      -- 4 x REMAJUST 1,167.25 = 4,669.00 y RECLA -4,669.00 -> 0; el sistema muestra 4,669.00 / 1.16 = 4,025.00).
+      AND RTRIM(p.ccodtiprecpol) <> 'RECLA'
 ) rp
 """
 
@@ -392,8 +399,8 @@ def _facturas_de_recibos(cursor, codigos_recing, incluir_rechazadas, solo_liquid
     if solo_liquidado_en_periodo:
         condiciones.append(
             "(d.comisionrecibida <> 0"
-            " AND r.dfechrecibo >= ri.dinicomision"
-            " AND r.dfechrecibo < DATEADD(DAY, 1, ri.dfincomision))"
+            " AND COALESCE(rp.fecha_reccia, r.dfechrecibo) >= ri.dinicomision"
+            " AND COALESCE(rp.fecha_reccia, r.dfechrecibo) < DATEADD(DAY, 1, ri.dfincomision))"
         )
     extra = " AND " + " AND ".join(condiciones)
 

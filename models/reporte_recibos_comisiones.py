@@ -18,9 +18,9 @@ class FacturaComisionRow(BaseModel):
     factura: Optional[str] = None                   # imfact.cnumfact sin ceros a la izquierda
     recibo_aseguradora: Optional[str] = None        # imrecingdet.cnumreccia (columna "Rec.")
     origen: Optional[str] = None                    # imrecingdet.tipo_orig (columna "Orig.")
-    fecha: Optional[date] = None                    # CAST(imrecibo.dfechrecibo AS DATE) del recibo de la aseguradora
+    fecha: Optional[date] = None                    # imrecpol.dfechreccia (fecha del recibo de la aseguradora); si no hay, imrecibo.dfechrecibo
     moneda: Optional[str] = None                    # imrecibo.cmoneda
-    prima_pagada: Optional[Decimal] = None          # imrecpol.yaplicado sin impuesto (igual que prima_neta)
+    prima_pagada: Optional[Decimal] = None          # imrecpol.yaplicado sin impuesto y sin reclasificaciones RECLA (igual que prima_neta)
     prima_neta: Optional[Decimal] = None            # idem
     porc_comision: Optional[Decimal] = None         # comisión (tipo 1) o sobrecomisión (tipo 2)
     porc_coaseguro: Optional[Decimal] = None        # imrecingdet.porccoa
