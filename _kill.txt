@@ -1,0 +1,3 @@
+﻿escuchando_en_5050=33684
+pid=33684 nombre=python.exe cmd="C:\laragon\bin\python\python-3.13\python.exe" .\main.py inicio=12/15/2026 15:58:10
+despues_escuchando=0

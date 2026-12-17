@@ -21,6 +21,7 @@ from models.reporte_comisiones_recibo import (
     ReporteComisionesReciboEjecutivoFiltros,
     ReporteComisionesReciboEjecutivoResponse,
 )
+from models.poliza_activa import PolizaActivaRow, PaginatedPolizaActivaResponse
 from models.reporte_recibos_comisiones import (
     FacturaComisionRow,
     MontoNoAsociadoRow,
@@ -63,6 +64,8 @@ __all__ = [
     "ReporteComisionesReciboEjecutivoRow",
     "ReporteComisionesReciboEjecutivoFiltros",
     "ReporteComisionesReciboEjecutivoResponse",
+    "PolizaActivaRow",
+    "PaginatedPolizaActivaResponse",
     "FacturaComisionRow",
     "MontoNoAsociadoRow",
     "ReciboComisionRow",

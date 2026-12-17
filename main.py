@@ -8,6 +8,7 @@ from controllers import imclient_controller, impoliza_controller, client_control
 from controllers import aseguradora_controller
 from controllers import reporte_recibos_aseguradora_controller
 from controllers import reporte_recibos_comisiones_controller
+from controllers import poliza_activa_controller
 
 # Configurar logging
 logging.basicConfig(
@@ -32,7 +33,9 @@ tags_metadata = [
     {
         "name": "Polizas",
         "description": "Consulta de pólizas de la tabla impoliza con todos sus campos. "
-                       "Una póliza activa es la que tiene ccodpolsta = '00000001'.",
+                       "Una póliza activa es la que tiene ccodpolsta = '00000001'. "
+                       "/polizas/activas: una fila por póliza activa con cliente, sucursal y "
+                       "ejecutivos por tipo.",
     },
     {
         "name": "Reportes",
@@ -77,6 +80,7 @@ app.include_router(ejecutivo_controller.router)
 app.include_router(aseguradora_controller.router)
 app.include_router(reporte_recibos_aseguradora_controller.router)
 app.include_router(reporte_recibos_comisiones_controller.router)
+app.include_router(poliza_activa_controller.router)
 
 # Exception handlers
 @app.exception_handler(StarletteHTTPException)

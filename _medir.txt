@@ -1,0 +1,9 @@
+﻿gen=ok
+mes_nov2026 COUNT=1888
+mes_nov2026 COUNT ms=72837
+anio_2026 COUNT=30140
+anio_2026 COUNT ms=5576
+mes_nov2026 FULL filas=1888
+mes_nov2026 FULL ms=70603
+mes_nov2026 FULL+COUNT_OVER filas=1888
+mes_nov2026 FULL+COUNT_OVER ms=68810

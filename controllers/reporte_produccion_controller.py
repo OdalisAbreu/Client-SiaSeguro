@@ -85,7 +85,10 @@ DOCS_CTE = f"""
             CAST(f.yprimaneta AS decimal(19,4))                 AS prima_neta,
             CAST(f.bporcomisprod AS float)                      AS pct_comis,
             CAST(f.ysobrecomision AS decimal(18,2))             AS pct_sobrecomis,
-            CAST(ISNULL(f.bporcimp, 0) AS float)                AS pct_impuesto
+            CAST(ISNULL(f.bporcimp, 0) AS float)                AS pct_impuesto,
+            f.dfechfact                                         AS fecha_documento,
+            f.dinivigen                                         AS inicio_vig_fact,
+            f.dfinvigen                                         AS fin_vig_fact
         FROM dbo.imfact f
         JOIN dbo.impoliza pol ON pol.ccodpoliza = f.ccodpoliza
         WHERE f.dinivigen >= ? AND f.dinivigen < ?
@@ -108,7 +111,10 @@ DOCS_CTE = f"""
                  * SUM(rp.yaplicado) / (1 + ISNULL(MAX(f.bporcimp), 0) / 100.0) AS decimal(19,4)),
             CAST(MAX(rp.bporcomis) AS float),
             CAST(MAX(rp.ysobrecomision) AS decimal(18,2)),
-            CAST(ISNULL(MAX(f.bporcimp), 0) AS float)
+            CAST(ISNULL(MAX(f.bporcimp), 0) AS float),
+            MAX(f.dfechfact),
+            MAX(f.dinivigen),
+            MAX(f.dfinvigen)
         FROM dbo.imrecibo r
         JOIN dbo.imrecpol rp ON rp.ccodrecibo = r.ccodrecibo
         JOIN dbo.imfact f    ON f.ccodfact    = rp.ccodfact
@@ -183,6 +189,9 @@ BASE_SELECT = """
         cli.fechaCreacionCliente                            AS fecha_ingreso_cliente,
         RTRIM(frec.cdescripcion)                            AS frecuencia_facturacion,
         pol.dfechemis                                       AS fecha_emision_poliza,
+        d.fecha_documento                                   AS fecha_documento,
+        d.inicio_vig_fact                                   AS inicio_vigencia_fact,
+        d.fin_vig_fact                                      AS fin_vigencia_fact,
         d.ccodfact_cobros                                   AS _ccodfact,
         d.ccodpoliza                                        AS _ccodpoliza,
         d.pct_impuesto                                      AS _pct_impuesto
@@ -356,6 +365,8 @@ EJEMPLO_RESPUESTA = {
         "creditos_aplicados": "0.0000", "comision_liquidada": "4375.00", "porcentaje_sobrecomis": "2.50",
         "sobrecomis_liquidada": "625.00", "fecha_ingreso_cliente": "2015-03-10T09:30:00",
         "frecuencia_facturacion": "Anual", "fecha_emision_poliza": "2015-03-10T00:00:00",
+        "fecha_documento": "2026-09-25T00:00:00", "inicio_vigencia_fact": "2026-10-01T00:00:00",
+        "fin_vigencia_fact": "2027-10-01T00:00:00",
         "analista_cobros_comisiones": "NOMBRE APELLIDO", "gestor": "NOMBRE APELLIDO",
         "analista_riesgos_personas": None,
     }],

@@ -42,6 +42,10 @@ class ReporteProduccionRow(BaseModel):
     fecha_ingreso_cliente: Optional[datetime] = None        # imclient.fechaCreacionCliente
     frecuencia_facturacion: Optional[str] = None            # imfrefac.cdescripcion
     fecha_emision_poliza: Optional[datetime] = None         # impoliza.dfechemis
+    # Fechas de la factura (imfact). En notas de crédito/débito son las de la factura a la que se aplican.
+    fecha_documento: Optional[datetime] = None              # imfact.dfechfact
+    inicio_vigencia_fact: Optional[datetime] = None         # imfact.dinivigen
+    fin_vigencia_fact: Optional[datetime] = None            # imfact.dfinvigen
     # Personal asignado a la póliza (impolejec + imejecut), por código de rol (imtipejec)
     analista_cobros_comisiones: Optional[str] = None        # 002
     analista_riesgos_personas: Optional[str] = None         # 006

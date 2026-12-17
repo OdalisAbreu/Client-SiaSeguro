@@ -1,0 +1,14 @@
+﻿compile:  exit=0
+sql_total=3872
+sql_total_vigentes=3742
+API pagina1: total=3872 paginas=39 filas=100 seg=3
+claves=poliza,area,ramo,aseguradora,inicio_vigencia,fin_vigencia,no_cliente,cliente,tipo_cliente,sucursal,frecuencia_facturacion,moneda,prima_neta,prima_bruta,gestor,gestor_cuentas_rp,gestor_cuentas_rg,gestor_cuentas_ri
+con_gestor=100 con_g_rp=100 con_g_rg=100 con_g_ri=100 con_varios=0
+ejemplo={"poliza":"00098","area":"Riesgos de Personas","ramo":"SALUD COLECTIVA LOCAL","aseguradora":"SENASA","inicio_vigencia":"2026-12-01","fin_vigencia":"2026-12-31","no_cliente":10626,"cliente":"MINISTERIO DE HACIENDA Y ECONOMIA","tipo_cliente":"GUBERNAMENTALES","sucursal":"Principal","frecuencia_facturacion":"Mensual","moneda":"RD","prima_neta":"1170016.4000","prima_bruta":"1170016.4000","gestor":"CACERES \u0026 ASOCIADOS","gestor_cuentas_rp":"JOSE CARABALLO","gestor_cuentas_rg":"FRANCISCO DE LEON","gestor_cuentas_ri":"JANA ALMONTE"}
+API solo_vigentes total=3742
+poliza 00098 -> API: gestor=[CACERES & ASOCIADOS] rp=[JOSE CARABALLO] rg=[FRANCISCO DE LEON] ri=[JANA ALMONTE]
+poliza 00098 -> SQL: 00000009=JANA ALMONTE || 00000005=FRANCISCO DE LEON || 003=CACERES & ASOCIADOS || 001=JOSE CARABALLO
+poliza 00101 -> API: gestor=[CACERES & ASOCIADOS] rp=[JOSE CARABALLO] rg=[ANDERSON PERALTA] ri=[JANA ALMONTE]
+poliza 00101 -> SQL: 003=CACERES & ASOCIADOS || 001=JOSE CARABALLO || 00000009=JANA ALMONTE || 00000005=ANDERSON PERALTA
+poliza 01-106165 -> API: gestor=[CACERES & ASOCIADOS] rp=[ARIS FELIX] rg=[ARIS FELIX] ri=[ARIS FELIX]
+poliza 01-106165 -> SQL: 00000005=ARIS FELIX || 00000009=ARIS FELIX || 003=CACERES & ASOCIADOS || 001=ARIS FELIX

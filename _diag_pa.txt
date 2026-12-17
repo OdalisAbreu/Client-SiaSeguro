@@ -1,0 +1,1 @@
+﻿hora=15:18:47 sqlcmd=[] txt=True
